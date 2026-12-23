@@ -19,9 +19,9 @@ returns void language plpgsql security definer set search_path = public
 as $$
 begin
   update public.bookings
-  set payment_status = p_status,
-      status = case when p_status = 'settlement' then 'terkonfirmasi'::public.booking_status
-                    when p_status in ('expire', 'cancel', 'deny') then 'dibatalkan'::public.booking_status
+  set payment_status = lower(p_status),
+      status = case when upper(p_status) = 'PAID' then 'terkonfirmasi'::public.booking_status
+                    when upper(p_status) in ('EXPIRED', 'FAILED', 'REFUND') then 'dibatalkan'::public.booking_status
                     else status end
   where payment_order_id = p_order_id;
 end;

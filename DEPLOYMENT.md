@@ -19,8 +19,11 @@ Tambahkan environment variables berikut pada Project Settings → Environment Va
 ```text
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-MIDTRANS_SERVER_KEY
-MIDTRANS_IS_PRODUCTION=false
+TRIPAY_API_KEY
+TRIPAY_PRIVATE_KEY
+TRIPAY_MERCHANT_CODE
+TRIPAY_PAYMENT_METHOD=QRIS2
+TRIPAY_IS_PRODUCTION=false
 RESEND_API_KEY              # opsional, untuk email tiket
 RESEND_FROM_EMAIL           # opsional, alamat pengirim terverifikasi
 ```
@@ -53,15 +56,15 @@ Pada Google Cloud OAuth, gunakan callback URI dari Supabase:
 https://PROJECT-REF.supabase.co/auth/v1/callback
 ```
 
-## 5. Midtrans QRIS
+## 5. Tripay QRIS
 
-Atur Payment Notification URL di Midtrans Dashboard ke:
+Atur Callback URL di Tripay Sandbox ke:
 
 ```text
-https://alamat-vercel-anda.vercel.app/api/payments/midtrans
+https://alamat-vercel-anda.vercel.app/api/payments/tripay
 ```
 
-Gunakan `MIDTRANS_SERVER_KEY` sandbox untuk testing dan ubah `MIDTRANS_IS_PRODUCTION` menjadi `true` saat sudah production. Migration kelima menyimpan QRIS dan status pembayaran. Tiket QR masuk hanya aktif setelah webhook Midtrans mengirim status `settlement`.
+Gunakan credential Sandbox Tripay untuk testing dan ubah `TRIPAY_IS_PRODUCTION` menjadi `true` saat sudah production. Migration kelima menyimpan QRIS dan status pembayaran. Tiket QR masuk hanya aktif setelah callback Tripay mengirim status `PAID`.
 
 ## 6. Deploy
 
