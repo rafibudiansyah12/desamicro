@@ -12,6 +12,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Periksa nama, nomor WhatsApp, dan jumlah peserta (maksimal 20 orang)." }, { status: 400 });
     }
     const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Silakan login terlebih dahulu sebelum membuat booking." }, { status: 401 });
     const bookingResponse = await supabase.rpc("create_booking", { p_slot_id: slotId, p_guest_name: guestName, p_guest_phone: guestPhone.replace(/[\s-]/g, ""), p_pax: pax });
     if (bookingResponse.error || !bookingResponse.data) return NextResponse.json({ error: bookingResponse.error?.message ?? "Booking tidak dapat dibuat. Kuota mungkin sudah penuh." }, { status: 400 });
     const created = bookingResponse.data as { token: string };
@@ -19,6 +21,11 @@ export async function POST(request: Request) {
     if (statusResponse.error || !statusResponse.data) return NextResponse.json({ error: "Booking tersimpan, tetapi detail lanjutan gagal dimuat." }, { status: 500 });
     const status = statusResponse.data as { code: string; host_phone: string; experience_title: string; guest_name: string; pax: number; starts_at: string; total: number };
     const message = `Halo, saya ingin memesan pengalaman ${status.experience_title}.\nKode booking: ${status.code}\nNama: ${status.guest_name}\nJumlah peserta: ${status.pax}\nJadwal: ${new Date(status.starts_at).toLocaleString("id-ID")}\nTotal: Rp${status.total.toLocaleString("id-ID")}`;
+    const statusUrl = new URL(`/booking/${created.token}`, request.url).toString();
+    if (process.env.RESEND_API_KEY && user.email) {
+      const emailHtml = '<div style="font-family:Arial,sans-serif;color:#344c3a"><h1>Tiket booking DESAMICRO</h1><p>Kode booking: <strong>' + status.code + '</strong></p><p>' + status.experience_title + '<br/>' + new Date(status.starts_at).toLocaleString("id-ID") + '<br/>' + status.pax + ' peserta · Rp' + status.total.toLocaleString("id-ID") + '</p><p><a href="' + statusUrl + '">Buka tiket dan QR</a></p><img alt="QR tiket" width="220" height="220" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(statusUrl) + '" /></div>';
+      await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL ?? "DESAMICRO <onboarding@resend.dev>", to: [user.email], subject: `Tiket DESAMICRO ${status.code}`, html: emailHtml }) }).catch(() => null);
+    }
     return NextResponse.json({ token: created.token, statusUrl: `/booking/${created.token}`, whatsappUrl: `https://wa.me/${status.host_phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}` });
   } catch {
     return NextResponse.json({ error: "Permintaan booking tidak valid." }, { status: 400 });
