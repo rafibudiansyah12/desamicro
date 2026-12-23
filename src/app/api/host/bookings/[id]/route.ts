@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { getHostContext } from "@/lib/host-auth";
+type Props = { params: Promise<{ id: string }> };
+export async function PATCH(request: Request, { params }: Props) { const context = await getHostContext(); if (!context) return NextResponse.json({ error: "Tidak terautentikasi." }, { status: 401 }); const { id } = await params; const body = await request.json() as { status?: string }; const allowed = ["menunggu_pembayaran", "terkonfirmasi", "selesai", "ditolak", "dibatalkan"]; if (!body.status || !allowed.includes(body.status)) return NextResponse.json({ error: "Status tidak valid." }, { status: 400 }); const { error } = await context.supabase.from("bookings").update({ status: body.status }).eq("id", id); return error ? NextResponse.json({ error: "Status booking gagal diubah." }, { status: 400 }) : NextResponse.json({ ok: true }); }

@@ -1,0 +1,2 @@
+"use client";
+export default function Error({ reset }: { reset: () => void }) { return <main className="flex min-h-screen items-center justify-center bg-cream px-5 text-center"><div><h1 className="font-serif text-3xl text-forest">Katalog belum bisa dimuat</h1><p className="mt-3 text-brown/70">Periksa koneksi lalu coba lagi.</p><button onClick={reset} className="mt-6 rounded-xl bg-forest px-5 py-3 font-semibold text-cream">Coba lagi</button></div></main>; }

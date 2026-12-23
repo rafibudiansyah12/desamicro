@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { getHostContext } from "@/lib/host-auth";
+type Props = { params: Promise<{ id: string }> };
+export async function PATCH(request: Request, { params }: Props) { const context = await getHostContext(); if (!context) return NextResponse.json({ error: "Tidak terautentikasi." }, { status: 401 }); const { id } = await params; const body = await request.json() as Record<string, unknown>; const payload: Record<string, unknown> = {}; if (body.startsAt) payload.starts_at = String(body.startsAt); if (body.quota) payload.quota = Number(body.quota); if (typeof body.isBlocked === "boolean") payload.is_blocked = body.isBlocked; const { error } = await context.supabase.from("slots").update(payload).eq("id", id); return error ? NextResponse.json({ error: "Slot gagal diubah." }, { status: 400 }) : NextResponse.json({ ok: true }); }

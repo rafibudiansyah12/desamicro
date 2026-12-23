@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#87977A"/>
+  <circle cx="600" cy="350" r="220" fill="#F5F0E6"/>
+  <path d="M470 290h260v170c0 80-55 130-130 130s-130-50-130-130z" fill="#514538"/>
+  <path d="M730 330h40c55 0 55 100 0 100h-40" fill="none" stroke="#514538" stroke-width="28"/>
+  <text x="600" y="700" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#344C3A">Foto Contoh Kopi Desa</text>
+</svg>

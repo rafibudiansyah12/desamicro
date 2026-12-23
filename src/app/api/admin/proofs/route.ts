@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server";
+import { getAdminContext } from "@/lib/admin-auth";
+export async function GET(request: Request) { const context = await getAdminContext(); if (!context) return NextResponse.json({ error: "Akses admin diperlukan." }, { status: 401 }); const path = new URL(request.url).searchParams.get("path"); if (!path || path.includes("..")) return NextResponse.json({ error: "Path tidak valid." }, { status: 400 }); const { data, error } = await context.supabase.storage.from("payment-proofs").createSignedUrl(path, 300); return error ? NextResponse.json({ error: "Bukti tidak dapat dibuka." }, { status: 400 }) : NextResponse.json({ url: data.signedUrl }); }

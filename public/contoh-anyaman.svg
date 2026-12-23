@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#DCCDB7"/>
+  <path d="M280 180h640v440H280z" fill="#87977A"/>
+  <path d="M280 260h640M280 340h640M280 420h640M280 500h640M380 180v440M480 180v440M580 180v440M680 180v440M780 180v440" stroke="#F5F0E6" stroke-width="18" opacity=".8"/>
+  <text x="600" y="710" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#514538">Foto Contoh Anyaman</text>
+</svg>

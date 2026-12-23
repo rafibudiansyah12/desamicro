@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#DCCDB7"/>
+  <circle cx="600" cy="350" r="230" fill="#87977A"/>
+  <path d="M370 430c150-180 310-180 460 0M430 330c110-120 230-120 340 0" fill="none" stroke="#344C3A" stroke-width="24"/>
+  <text x="600" y="680" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#514538">Foto Contoh DESAMICRO</text>
+</svg>
