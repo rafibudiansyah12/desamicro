@@ -15,7 +15,8 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Silakan login terlebih dahulu sebelum membuat booking." }, { status: 401 });
-    if (!process.env.TRIPAY_API_KEY || !process.env.TRIPAY_PRIVATE_KEY || !process.env.TRIPAY_MERCHANT_CODE) return NextResponse.json({ error: "Payment gateway Tripay belum dikonfigurasi." }, { status: 503 });
+    const missingTripay = ["TRIPAY_API_KEY", "TRIPAY_PRIVATE_KEY", "TRIPAY_MERCHANT_CODE"].filter((key) => !process.env[key]);
+    if (missingTripay.length) return NextResponse.json({ error: `Payment gateway Tripay belum dikonfigurasi: ${missingTripay.join(", ")}.` }, { status: 503 });
     const bookingResponse = await supabase.rpc("create_booking", { p_slot_id: slotId, p_guest_name: guestName, p_guest_phone: guestPhone.replace(/[\s-]/g, ""), p_pax: pax });
     if (bookingResponse.error || !bookingResponse.data) return NextResponse.json({ error: bookingResponse.error?.message ?? "Booking tidak dapat dibuat. Kuota mungkin sudah penuh." }, { status: 400 });
     const created = bookingResponse.data as { token: string };
