@@ -17,6 +17,9 @@ export async function POST(request: Request) {
     if (!user) return NextResponse.json({ error: "Silakan login terlebih dahulu sebelum membuat booking." }, { status: 401 });
     const missingTripay = ["TRIPAY_API_KEY", "TRIPAY_PRIVATE_KEY", "TRIPAY_MERCHANT_CODE"].filter((key) => !process.env[key]);
     if (missingTripay.length) return NextResponse.json({ error: `Payment gateway Tripay belum dikonfigurasi: ${missingTripay.join(", ")}.` }, { status: 503 });
+    const tripayApiKey = process.env.TRIPAY_API_KEY as string;
+    const tripayPrivateKey = process.env.TRIPAY_PRIVATE_KEY as string;
+    const tripayMerchantCode = process.env.TRIPAY_MERCHANT_CODE as string;
     const bookingResponse = await supabase.rpc("create_booking", { p_slot_id: slotId, p_guest_name: guestName, p_guest_phone: guestPhone.replace(/[\s-]/g, ""), p_pax: pax });
     if (bookingResponse.error || !bookingResponse.data) return NextResponse.json({ error: bookingResponse.error?.message ?? "Booking tidak dapat dibuat. Kuota mungkin sudah penuh." }, { status: 400 });
     const created = bookingResponse.data as { token: string };
@@ -25,10 +28,10 @@ export async function POST(request: Request) {
     const status = statusResponse.data as { code: string; host_phone: string; experience_title: string; guest_name: string; pax: number; starts_at: string; total: number };
     const merchantRef = status.code;
     const amount = status.total;
-    const signature = createHmac("sha256", process.env.TRIPAY_PRIVATE_KEY).update(`${process.env.TRIPAY_MERCHANT_CODE}${merchantRef}${amount}`).digest("hex");
+    const signature = createHmac("sha256", tripayPrivateKey).update(`${tripayMerchantCode}${merchantRef}${amount}`).digest("hex");
     const siteUrl = new URL(request.url).origin;
     const tripayUrl = process.env.TRIPAY_IS_PRODUCTION === "true" ? "https://tripay.co.id/api/transaction/create" : "https://tripay.co.id/api-sandbox/transaction/create";
-    const tripayResponse = await fetch(tripayUrl, { method: "POST", headers: { Authorization: `Bearer ${process.env.TRIPAY_API_KEY}`, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ method: process.env.TRIPAY_PAYMENT_METHOD ?? "QRIS2", merchant_ref: merchantRef, amount, customer_name: status.guest_name, customer_email: user.email, customer_phone: guestPhone.replace(/[\s-]/g, ""), order_items: [{ sku: status.code, name: status.experience_title, price: amount, quantity: 1 }], callback_url: `${siteUrl}/api/payments/tripay`, return_url: `${siteUrl}/booking/${created.token}`, expired_time: Math.floor(Date.now() / 1000) + 3600, signature }) });
+    const tripayResponse = await fetch(tripayUrl, { method: "POST", headers: { Authorization: `Bearer ${tripayApiKey}`, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ method: process.env.TRIPAY_PAYMENT_METHOD ?? "QRIS2", merchant_ref: merchantRef, amount, customer_name: status.guest_name, customer_email: user.email, customer_phone: guestPhone.replace(/[\s-]/g, ""), order_items: [{ sku: status.code, name: status.experience_title, price: amount, quantity: 1 }], callback_url: `${siteUrl}/api/payments/tripay`, return_url: `${siteUrl}/booking/${created.token}`, expired_time: Math.floor(Date.now() / 1000) + 3600, signature }) });
     const tripayData = await tripayResponse.json() as { success?: boolean; message?: string; data?: { reference?: string; qr_url?: string | null; checkout_url?: string | null } };
     const paymentQrUrl = tripayData.data?.qr_url ?? null;
     if (!tripayResponse.ok || !tripayData.success || !paymentQrUrl) return NextResponse.json({ error: tripayData.message ?? "QRIS Tripay gagal dibuat." }, { status: 502 });
