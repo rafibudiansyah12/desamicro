@@ -9,6 +9,7 @@ Jalankan file SQL berikut di Supabase SQL Editor secara berurutan:
 3. `supabase/migrations/202612230003_admin_storage.sql`
 4. `supabase/migrations/202612230004_sample_experiences.sql`
 5. `supabase/migrations/202612230005_midtrans_payment.sql`
+6. `supabase/migrations/202612230006_tripay_payment_status.sql`
 
 Setelah selesai, pastikan tabel `villages`, `hosts`, `experiences`, `experience_photos`, `slots`, `bookings`, dan `payouts` sudah tersedia.
 
