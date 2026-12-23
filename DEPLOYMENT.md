@@ -8,6 +8,7 @@ Jalankan file SQL berikut di Supabase SQL Editor secara berurutan:
 2. `supabase/migrations/202612230002_booking_status.sql`
 3. `supabase/migrations/202612230003_admin_storage.sql`
 4. `supabase/migrations/202612230004_sample_experiences.sql`
+5. `supabase/migrations/202612230005_midtrans_payment.sql`
 
 Setelah selesai, pastikan tabel `villages`, `hosts`, `experiences`, `experience_photos`, `slots`, `bookings`, dan `payouts` sudah tersedia.
 
@@ -18,6 +19,10 @@ Tambahkan environment variables berikut pada Project Settings → Environment Va
 ```text
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+MIDTRANS_SERVER_KEY
+MIDTRANS_IS_PRODUCTION=false
+RESEND_API_KEY              # opsional, untuk email tiket
+RESEND_FROM_EMAIL           # opsional, alamat pengirim terverifikasi
 ```
 
 Gunakan nilai yang sama dengan `.env.local`. Jangan menambahkan `SUPABASE_SECRET_KEY` atau service-role key ke client atau repository.
@@ -33,7 +38,32 @@ set raw_app_meta_data =
 where email = 'email-admin-anda@example.com';
 ```
 
-## 4. Deploy
+## 4. Google Login
+
+Aktifkan Google pada Supabase Authentication → Providers. Tambahkan redirect URL berikut pada Authentication → URL Configuration:
+
+```text
+http://localhost:3000/auth/callback
+https://alamat-vercel-anda.vercel.app/auth/callback
+```
+
+Pada Google Cloud OAuth, gunakan callback URI dari Supabase:
+
+```text
+https://PROJECT-REF.supabase.co/auth/v1/callback
+```
+
+## 5. Midtrans QRIS
+
+Atur Payment Notification URL di Midtrans Dashboard ke:
+
+```text
+https://alamat-vercel-anda.vercel.app/api/payments/midtrans
+```
+
+Gunakan `MIDTRANS_SERVER_KEY` sandbox untuk testing dan ubah `MIDTRANS_IS_PRODUCTION` menjadi `true` saat sudah production. Migration kelima menyimpan QRIS dan status pembayaran. Tiket QR masuk hanya aktif setelah webhook Midtrans mengirim status `settlement`.
+
+## 6. Deploy
 
 Hubungkan repository ke Vercel, pilih framework Next.js, lalu deploy. Setelah deploy, cek:
 

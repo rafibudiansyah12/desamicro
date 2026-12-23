@@ -19,4 +19,5 @@ export type Slot = { id: string; starts_at: string; quota: number; booked_pax: n
 export type BookingStatus = {
   code: string; status: string; guest_name: string; pax: number; unit_price: number; total: number;
   commission: number; created_at: string; experience_title: string; host_name: string; host_phone: string; starts_at: string;
+  payment_status: string; payment_qr_url: string | null;
 };
