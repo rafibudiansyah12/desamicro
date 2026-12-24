@@ -1,6 +1,7 @@
 export type Village = { id: string; name: string; district: string; province: string; maps_url: string | null };
 export type HostSummary = { id: string; name: string; bio: string; skills: string[]; languages: string[]; photo_url: string | null; village: Village | null };
 export type ExperiencePhoto = { url: string; order: number };
+export type ExperienceReview = { rating: number; review: string; guest_name: string; created_at: string };
 export type Experience = {
   id: string;
   title: string;
@@ -14,6 +15,7 @@ export type Experience = {
   benefits: string[];
   rating_average: number;
   review_count: number;
+  reviews: ExperienceReview[];
   duration_hours: number;
   meeting_point: string;
   host: HostSummary | null;

@@ -5,7 +5,7 @@ type Result<T> = { data: T; error: string | null };
 
 const experienceSelect = `id,title,slug,category,description,learn,take_home,price,duration_hours,meeting_point,benefits,extra_hour_price,
   hosts!inner(id,name,bio,skills,languages,photo_url,villages(id,name,district,province,maps_url)),
-  experience_photos(url,order),experience_reviews(rating)`;
+  experience_photos(url,order),experience_reviews(rating,review,guest_name,created_at)`;
 
 function normalizeExperience(row: Record<string, unknown>): Experience {
   const hostRow = (row.hosts ?? null) as Record<string, unknown> | null;
@@ -21,6 +21,7 @@ function normalizeExperience(row: Record<string, unknown>): Experience {
     photos: ((row.experience_photos ?? []) as { url: string; order: number }[]).sort((a, b) => a.order - b.order).slice(0, 3),
     rating_average: (() => { const ratings = (row.experience_reviews ?? []) as { rating: number }[]; return ratings.length ? ratings.reduce((sum, item) => sum + Number(item.rating), 0) / ratings.length : 0; })(),
     review_count: ((row.experience_reviews ?? []) as unknown[]).length,
+    reviews: ((row.experience_reviews ?? []) as { rating: number; review: string; guest_name: string; created_at: string }[]).slice(0, 10),
   };
 }
 

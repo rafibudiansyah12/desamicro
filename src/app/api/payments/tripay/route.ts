@@ -1,18 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-
-export async function POST(request: Request) {
-  if (!process.env.TRIPAY_PRIVATE_KEY) return NextResponse.json({ error: "Payment gateway belum dikonfigurasi." }, { status: 503 });
-  const tripayPrivateKey = process.env.TRIPAY_PRIVATE_KEY as string;
-  const raw = await request.text();
-  const signature = request.headers.get("x-callback-signature") ?? "";
-  const expected = createHmac("sha256", tripayPrivateKey).update(raw).digest("hex");
-  const valid = signature.length === expected.length && timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-  if (!valid) return NextResponse.json({ success: false, message: "Signature tidak valid." }, { status: 403 });
-  const body = JSON.parse(raw) as { merchant_ref?: string; status?: string };
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("mark_booking_payment", { p_order_id: body.merchant_ref, p_status: body.status ?? "FAILED" });
-  if (error) return NextResponse.json({ success: false, message: "Status pembayaran gagal disimpan." }, { status: 500 });
-  return NextResponse.json({ success: true });
-}
+type PaidBooking = { token: string; email: string | null; code: string; experience_title: string; starts_at: string; pax: number; total: number; host_phone: string };
+export async function POST(request: Request) { if (!process.env.TRIPAY_PRIVATE_KEY) return NextResponse.json({ error: "Payment gateway belum dikonfigurasi." }, { status: 503 }); const raw = await request.text(); const signature = request.headers.get("x-callback-signature") ?? ""; const expected = createHmac("sha256", process.env.TRIPAY_PRIVATE_KEY).update(raw).digest("hex"); const valid = signature.length === expected.length && timingSafeEqual(Buffer.from(signature), Buffer.from(expected)); if (!valid) return NextResponse.json({ success: false, message: "Signature tidak valid." }, { status: 403 }); const body = JSON.parse(raw) as { merchant_ref?: string; status?: string }; const supabase = await createClient(); const paymentStatus = body.status ?? "FAILED"; const { error } = await supabase.rpc("mark_booking_payment", { p_order_id: body.merchant_ref, p_status: paymentStatus }); if (error) return NextResponse.json({ success: false, message: "Status pembayaran gagal disimpan." }, { status: 500 }); if (paymentStatus.toUpperCase() === "PAID" && process.env.RESEND_API_KEY && body.merchant_ref) { const response = await supabase.rpc("get_paid_booking_email", { p_order_id: body.merchant_ref }).maybeSingle(); const data = response.data as PaidBooking | null; if (data?.email) { const ticketUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin}/booking/${data.token}`; const emailHtml = `<div style="font-family:Arial,sans-serif;color:#344c3a"><h1>Tiket booking DESAMICRO</h1><p>Pembayaran berhasil. Kode booking: <strong>${data.code}</strong></p><p>${data.experience_title}<br/>${new Date(data.starts_at).toLocaleString("id-ID")}<br/>${data.pax} peserta · Rp${Number(data.total).toLocaleString("id-ID")}</p><p>Kontak host: <a href="https://wa.me/${String(data.host_phone).replace(/\D/g, "")}">WhatsApp host</a></p><p><a href="${ticketUrl}">Buka tiket dan QR</a></p><img alt="QR tiket" width="220" height="220" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(ticketUrl)}" /></div>`; await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL ?? "DESAMICRO <onboarding@resend.dev>", to: [data.email], subject: `Tiket DESAMICRO ${data.code}`, html: emailHtml }) }).catch(() => null); } } return NextResponse.json({ success: true }); }
