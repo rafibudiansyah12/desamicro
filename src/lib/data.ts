@@ -3,9 +3,9 @@ import type { BookingStatus, Experience, HostSummary, Slot, Village } from "@/li
 
 type Result<T> = { data: T; error: string | null };
 
-const experienceSelect = `id,title,slug,category,description,learn,take_home,price,duration_hours,meeting_point,
+const experienceSelect = `id,title,slug,category,description,learn,take_home,price,duration_hours,meeting_point,benefits,extra_hour_price,
   hosts!inner(id,name,bio,skills,languages,photo_url,villages(id,name,district,province,maps_url)),
-  experience_photos(url,order)`;
+  experience_photos(url,order),experience_reviews(rating)`;
 
 function normalizeExperience(row: Record<string, unknown>): Experience {
   const hostRow = (row.hosts ?? null) as Record<string, unknown> | null;
@@ -13,12 +13,14 @@ function normalizeExperience(row: Record<string, unknown>): Experience {
   return {
     id: String(row.id), title: String(row.title), slug: String(row.slug), category: String(row.category),
     description: String(row.description), learn: (row.learn ?? []) as string[], take_home: (row.take_home ?? []) as string[],
-    price: Number(row.price), duration_hours: Number(row.duration_hours), meeting_point: String(row.meeting_point),
+    price: Number(row.price), extra_hour_price: Number(row.extra_hour_price ?? 0), benefits: (row.benefits ?? []) as string[], duration_hours: Number(row.duration_hours), meeting_point: String(row.meeting_point),
     host: hostRow ? {
       id: String(hostRow.id), name: String(hostRow.name), bio: String(hostRow.bio ?? ""), skills: (hostRow.skills ?? []) as string[],
       languages: (hostRow.languages ?? []) as string[], photo_url: (hostRow.photo_url as string | null) ?? null, village: villageRow,
     } : null,
-    photos: ((row.experience_photos ?? []) as { url: string; order: number }[]).sort((a, b) => a.order - b.order),
+    photos: ((row.experience_photos ?? []) as { url: string; order: number }[]).sort((a, b) => a.order - b.order).slice(0, 3),
+    rating_average: (() => { const ratings = (row.experience_reviews ?? []) as { rating: number }[]; return ratings.length ? ratings.reduce((sum, item) => sum + Number(item.rating), 0) / ratings.length : 0; })(),
+    review_count: ((row.experience_reviews ?? []) as unknown[]).length,
   };
 }
 

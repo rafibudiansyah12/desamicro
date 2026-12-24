@@ -10,6 +10,10 @@ export type Experience = {
   learn: string[];
   take_home: string[];
   price: number;
+  extra_hour_price: number;
+  benefits: string[];
+  rating_average: number;
+  review_count: number;
   duration_hours: number;
   meeting_point: string;
   host: HostSummary | null;
@@ -19,5 +23,5 @@ export type Slot = { id: string; starts_at: string; quota: number; booked_pax: n
 export type BookingStatus = {
   code: string; status: string; guest_name: string; pax: number; unit_price: number; total: number;
   commission: number; created_at: string; experience_title: string; host_name: string; host_phone: string; starts_at: string;
-  payment_status: string; payment_qr_url: string | null;
+  payment_status: string; payment_qr_url: string | null; experience_id: string; extra_hours: number; extra_fee: number;
 };

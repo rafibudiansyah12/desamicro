@@ -4,12 +4,13 @@ import { createHmac } from "crypto";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { slotId?: unknown; guestName?: unknown; guestPhone?: unknown; pax?: unknown };
+    const body = await request.json() as { slotId?: unknown; guestName?: unknown; guestPhone?: unknown; pax?: unknown; extraHours?: unknown };
     const slotId = typeof body.slotId === "string" ? body.slotId : "";
     const guestName = typeof body.guestName === "string" ? body.guestName.trim() : "";
     const guestPhone = typeof body.guestPhone === "string" ? body.guestPhone.trim() : "";
     const pax = Number(body.pax);
-    if (!slotId || guestName.length < 2 || guestName.length > 80 || !/^\+?[0-9\s-]{8,20}$/.test(guestPhone) || !Number.isInteger(pax) || pax < 1 || pax > 20) {
+    const extraHours = Number(body.extraHours ?? 0);
+    if (!slotId || guestName.length < 2 || guestName.length > 80 || !/^\+?[0-9\s-]{8,20}$/.test(guestPhone) || !Number.isInteger(pax) || pax < 1 || pax > 20 || !Number.isInteger(extraHours) || extraHours < 0 || extraHours > 2) {
       return NextResponse.json({ error: "Periksa nama, nomor WhatsApp, dan jumlah peserta (maksimal 20 orang)." }, { status: 400 });
     }
     const supabase = await createClient();
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
     const tripayApiKey = process.env.TRIPAY_API_KEY as string;
     const tripayPrivateKey = process.env.TRIPAY_PRIVATE_KEY as string;
     const tripayMerchantCode = process.env.TRIPAY_MERCHANT_CODE as string;
-    const bookingResponse = await supabase.rpc("create_booking", { p_slot_id: slotId, p_guest_name: guestName, p_guest_phone: guestPhone.replace(/[\s-]/g, ""), p_pax: pax });
+    const bookingResponse = await supabase.rpc("create_booking", { p_slot_id: slotId, p_guest_name: guestName, p_guest_phone: guestPhone.replace(/[\s-]/g, ""), p_pax: pax, p_extra_hours: extraHours });
     if (bookingResponse.error || !bookingResponse.data) return NextResponse.json({ error: bookingResponse.error?.message ?? "Booking tidak dapat dibuat. Kuota mungkin sudah penuh." }, { status: 400 });
     const created = bookingResponse.data as { token: string };
     const statusResponse = await supabase.rpc("get_booking_status", { p_token: created.token }).maybeSingle();
