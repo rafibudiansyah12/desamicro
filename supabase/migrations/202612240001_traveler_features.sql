@@ -63,6 +63,7 @@ $$;
 revoke all on function public.create_booking(uuid, text, text, integer, integer) from public;
 grant execute on function public.create_booking(uuid, text, text, integer, integer) to authenticated;
 
+drop function if exists public.get_booking_status(text);
 create or replace function public.get_booking_status(p_token text)
 returns table (code text, status public.booking_status, guest_name text, pax integer, unit_price integer, total integer, commission integer, created_at timestamptz, experience_title text, host_name text, host_phone text, starts_at timestamptz, payment_status text, payment_qr_url text, experience_id uuid, extra_hours integer, extra_fee integer)
 language sql stable security definer set search_path = public
