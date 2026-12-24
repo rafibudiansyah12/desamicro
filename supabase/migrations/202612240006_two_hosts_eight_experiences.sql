@@ -1,4 +1,14 @@
 -- Demo presentasi: hanya dua host, masing-masing memiliki empat pengalaman.
+insert into public.villages (id, name, district, province, maps_url) values
+  ('10000000-0000-0000-0000-000000000001', 'Desa Sukamaju', 'Kabupaten Bogor', 'Jawa Barat', 'https://www.google.com/maps/search/?api=1&query=Desa+Sukamaju+Bogor'),
+  ('10000000-0000-0000-0000-000000000002', 'Desa Mekarsari', 'Kabupaten Temanggung', 'Jawa Tengah', 'https://www.google.com/maps/search/?api=1&query=Desa+Mekarsari+Temanggung')
+on conflict (id) do nothing;
+
+insert into public.hosts (id, village_id, name, bio, skills, languages, phone, status) values
+  ('10000000-0000-0000-0000-000000000011', '10000000-0000-0000-0000-000000000001', 'Sari Rahma', 'Perajin batik yang mengajarkan motif pesisir dan pewarnaan alami kepada pengunjung.', '{Membatik,Pewarnaan alami,Seni budaya}', '{Indonesia,Sunda}', '6281234500011', 'aktif'),
+  ('10000000-0000-0000-0000-000000000012', '10000000-0000-0000-0000-000000000002', 'Danu Pratama', 'Petani kopi yang mengajak tamu mengenal perjalanan biji kopi dari kebun sampai cangkir.', '{Kopi,Panen,Cupping}', '{Indonesia,Jawa}', '6281234500012', 'aktif')
+on conflict (id) do nothing;
+
 delete from public.experiences where id = '10000000-0000-0000-0000-000000000023'::uuid;
 delete from public.hosts where id = '10000000-0000-0000-0000-000000000013'::uuid;
 delete from public.villages where id = '10000000-0000-0000-0000-000000000003'::uuid;
