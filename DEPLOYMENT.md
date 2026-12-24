@@ -10,6 +10,10 @@ Jalankan file SQL berikut di Supabase SQL Editor secara berurutan:
 4. `supabase/migrations/202612230004_sample_experiences.sql`
 5. `supabase/migrations/202612230005_midtrans_payment.sql`
 6. `supabase/migrations/202612230006_tripay_payment_status.sql`
+7. `supabase/migrations/202612240001_traveler_features.sql`
+8. `supabase/migrations/202612240002_paid_ticket_email.sql`
+9. `supabase/migrations/202612240003_fix_addon_total_and_map.sql`
+10. `supabase/migrations/202612240004_remove_dummy_data.sql`
 
 Setelah selesai, pastikan tabel `villages`, `hosts`, `experiences`, `experience_photos`, `slots`, `bookings`, dan `payouts` sudah tersedia.
 
