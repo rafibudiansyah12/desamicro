@@ -1,111 +1,305 @@
-# PRD — DESAMICRO (MVP)
+# PRD DESAMICRO — Versi Fitur Terkini
 
-Platform booking pengalaman wisata hyper-local berdurasi 2–4 jam di desa.
-Tema PKM: Pelestarian Seni Budaya dan Peningkatan Ekonomi Kreatif.
+## 1. Ringkasan Produk
 
-## 1. Latar Belakang dan Tujuan
+DESAMICRO adalah platform digital yang mempertemukan wisatawan dengan masyarakat desa melalui pengalaman lokal berdurasi 2–4 jam.
 
-Platform wisata umumnya berfokus pada penginapan dan tiket objek wisata besar. DESAMICRO menjual **pengalaman mikro** berbasis skill-sharing dan budaya, misalnya belajar membatik 2 jam (Rp50.000) atau panen kopi pagi hari (Rp30.000).
+Platform ini tidak hanya menjual tiket tempat wisata, tetapi menawarkan aktivitas langsung bersama warga, seperti membatik, belajar kopi, membuat kerajinan, dan mengenal budaya lokal.
 
-Tujuan:
-- Memberi warga desa (host) pendapatan langsung.
-- Melestarikan kearifan lokal lewat pengalaman yang bisa dipesan.
-- Menguji model Community-Based Tourism dengan komisi per booking.
+## 2. Nilai Utama
 
-Status: rencana / pilot. Jangan menampilkan klaim sudah beroperasi atau data statistik karangan. Data contoh wajib diberi label "Contoh".
+- **Discover**: wisatawan menemukan pengalaman lokal yang unik.
+- **Connect**: wisatawan terhubung langsung dengan host atau penyedia aktivitas dari masyarakat desa.
+- **Experience**: wisatawan mengikuti kegiatan dan mengenal budaya lokal secara langsung.
 
-## 2. Pengguna
+## 3. Tujuan Produk
 
-| Peran | Kebutuhan utama |
-|---|---|
-| Wisatawan (tanpa akun) | Mencari pengalaman, melihat jadwal, memesan lewat HP |
-| Host Desa | Mengelola pengalaman, slot, dan booking dengan antarmuka sederhana |
-| Admin | Verifikasi host, cek pembayaran, rekap komisi dan payout |
+- Membantu wisatawan menemukan aktivitas lokal dengan mudah.
+- Membuka peluang pendapatan tambahan bagi masyarakat desa.
+- Mempromosikan keterampilan, seni, dan budaya lokal.
+- Menyediakan proses booking dan pembayaran yang lebih terstruktur.
+- Membangun model Community-Based Tourism berbasis komisi transaksi.
 
-## 3. Ruang Lingkup MVP
+## 4. Pengguna dan Hak Akses
 
-**Masuk:** katalog, profil host, kalender slot, booking via WhatsApp, instruksi pembayaran manual, dashboard host, dashboard admin.
+### Wisatawan
 
-**Tidak masuk (roadmap):** payment gateway, aplikasi mobile, paket bundling, voucher, loyalitas, chatbot, reminder otomatis, ulasan dan rating, multi-bahasa, peta interaktif, modul pelatihan, dashboard dampak sosial.
+Wisatawan dapat mencari pengalaman, melihat detail aktivitas, memilih jadwal, melakukan booking, membayar melalui QRIS, menerima tiket digital, menghubungi host, serta memberikan rating dan ulasan setelah pengalaman selesai.
 
-## 4. Kebutuhan Fungsional
+### Host Desa
 
-### 4.1 Wisatawan
-- **Beranda:** pencarian (kata kunci, desa) serta filter kategori, durasi, harga, lokasi.
-- **Katalog:** kartu berisi foto, judul, harga, durasi, host, desa.
-- **Detail pengalaman:** deskripsi, yang dipelajari, yang didapat, galeri, titik kumpul (tautan Google Maps), slot tersedia.
-- **Profil host:** bio, keahlian, bahasa, daftar pengalaman.
-- **Booking:** pilih tanggal dan slot, jumlah peserta, nama, nomor WhatsApp. Sistem menyimpan booking, membuat kode booking, lalu membuka `wa.me/<nomor host>` berisi pesan terformat.
-- **Status booking:** halaman cek status lewat tautan berisi token acak.
+Host dapat mengelola profil, pengalaman, harga, benefit, biaya tambahan durasi, jadwal, kuota, booking, dan pendapatan.
 
-### 4.2 Host
-- Edit profil (bio, foto, keahlian, bahasa).
-- Tambah, ubah, arsipkan pengalaman (judul, deskripsi, harga, durasi 2–4 jam, kapasitas, foto).
-- Atur slot (tanggal, jam, kuota) dan blokir tanggal.
-- Terima, tolak, atau jadwalkan ulang booking; tandai selesai.
-- Rekap pendapatan per bulan dan status payout.
+### Admin
 
-### 4.3 Admin
-- Buat akun dan verifikasi host; kelola data desa.
-- Verifikasi bukti pembayaran.
-- Tandai payout ke host.
-- Rekap booking, pendapatan, komisi, host aktif, desa aktif.
+Admin dapat memverifikasi host, mengelola desa, memantau transaksi, memeriksa pembayaran, menghitung komisi, mengatur payout, dan melihat laporan.
 
-## 5. Aturan Bisnis
+## 5. Fitur Wisatawan
 
-1. Komisi platform 10% per booking. Ilustrasi: Rp50.000 → komisi Rp5.000, host menerima Rp45.000.
-2. Harga dan komisi disalin ke data booking saat dibuat, supaya perubahan harga tidak mengubah transaksi lama.
-3. Alur status: `menunggu_konfirmasi` → `menunggu_pembayaran` → `terkonfirmasi` → `selesai`. Alternatif: `ditolak`, `dibatalkan`.
-4. Kuota ditahan sejak booking dibuat dan dilepas jika ditolak atau dibatalkan.
-5. Pengecekan kuota dilakukan dalam satu transaksi database agar tidak overbooking.
-6. Status slot: tersedia, hampir penuh (sisa 1–2), penuh.
-7. Wisatawan membayar ke rekening/QRIS platform, mengunggah bukti, lalu admin memverifikasi.
+### 5.1 Beranda
 
-## 6. Rekomendasi Teknis
+- Penjelasan konsep DESAMICRO.
+- Pencarian pengalaman atau desa.
+- Section Discover, Connect, dan Experience.
+- Penjelasan model bisnis.
+- Rekomendasi pengalaman desa.
+- Tombol menuju katalog pengalaman.
 
-- **Stack:** Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storage), deploy di Vercel.
-- **WhatsApp:** MVP memakai tautan `wa.me` (tanpa biaya). Pesan tetap harus dikirim manual oleh pengguna. Notifikasi dan reminder otomatis butuh WhatsApp Business API di tahap lanjut.
-- **Login:** email dan password untuk host dan admin, akun host dibuat admin. OTP nomor HP menyusul karena butuh layanan pengirim berbayar.
+### 5.2 Katalog Pengalaman
 
-### Model Data
+Katalog menampilkan kartu pengalaman dengan informasi:
 
-| Tabel | Kolom utama |
-|---|---|
-| villages | id, name, district, province, maps_url |
-| hosts | id, user_id, village_id, name, bio, skills, languages, phone, photo_url, status |
-| experiences | id, host_id, title, slug, category, description, learn, take_home, price, duration_hours, meeting_point, status |
-| experience_photos | id, experience_id, url, order |
-| slots | id, experience_id, starts_at, quota, is_blocked |
-| bookings | id, code, token, slot_id, guest_name, guest_phone, pax, unit_price, total, commission, status, proof_url, created_at |
-| payouts | id, booking_id, amount, status, paid_at |
+- Foto.
+- Judul pengalaman.
+- Kategori.
+- Harga.
+- Durasi.
+- Nama host.
+- Desa atau lokasi.
 
-### Halaman
+Katalog dapat difilter berdasarkan kata kunci, desa, kategori, durasi, harga, dan lokasi.
 
-- Publik: `/`, `/pengalaman`, `/pengalaman/[slug]`, `/host/[id]`, `/booking/[token]`
-- Host: `/host-panel`, `/host-panel/pengalaman`, `/host-panel/jadwal`, `/host-panel/booking`, `/host-panel/pendapatan`
-- Admin: `/admin`, `/admin/host`, `/admin/transaksi`, `/admin/laporan`
+### 5.3 Detail Pengalaman
 
-## 7. Kebutuhan Non-Fungsional
+Setiap pengalaman memiliki:
 
-- Mobile-first; nyaman dipakai di layar 360 px.
-- Bahasa Indonesia yang sederhana, tombol besar untuk host.
-- Row Level Security: host hanya melihat datanya sendiri; data wisatawan dan bukti bayar tidak bisa diakses publik.
-- Validasi input di server dan pembatasan spam pada form booking.
-- Halaman pengalaman punya judul dan meta description untuk SEO.
+- Maksimal tiga foto.
+- Deskripsi aktivitas.
+- Harga per orang.
+- Durasi standar 2–4 jam.
+- Jadwal tersedia.
+- Sisa kuota.
+- Hal yang dipelajari.
+- Hal yang dibawa pulang.
+- Benefit traveler.
+- Rating dan jumlah ulasan.
+- Profil host.
+- Nomor WhatsApp host.
+- Titik kumpul.
+- Peta digital desa.
 
-## 8. Desain
+### 5.4 Benefit Traveler
 
-- Warna: sage `#87977A`, forest `#344C3A`, cream `#F5F0E6`, beige `#DCCDB7`, dark brown `#514538`.
-- Font: DM Serif Display (judul), Poppins (isi).
-- Nuansa hangat, natural, foto besar.
+Benefit dapat berupa:
 
-## 9. Tahapan Pengerjaan
+- Bertemu langsung dengan host lokal.
+- Kelompok peserta kecil.
+- Mendapat produk hasil aktivitas.
+- Mendapat makanan atau minuman lokal.
+- Mendapat materi atau resep singkat.
+- Mendapat pengalaman belajar langsung.
 
-| Tahap | Isi | Selesai jika |
-|---|---|---|
-| 1 | Setup, skema database, RLS, data contoh | Migrasi jalan, data contoh tampil |
-| 2 | Beranda, katalog, detail, profil host | Filter berfungsi dan rapi di HP |
-| 3 | Slot, form booking, tautan WhatsApp | Booking tersimpan dan kuota tidak bisa terlampaui |
-| 4 | Login dan dashboard host | Host bisa kelola pengalaman, slot, booking |
-| 5 | Dashboard admin, pembayaran, payout | Komisi 10% terhitung benar di rekap |
-| 6 | Uji alur penuh dan deploy | Alur booking sampai selesai lolos uji |
+### 5.5 Add-on Durasi
+
+Wisatawan dapat menambahkan durasi aktivitas:
+
+- Durasi standar.
+- Tambahan 1 jam.
+- Tambahan 2 jam.
+
+Biaya tambahan dihitung berdasarkan harga add-on per jam dan jumlah peserta. Biaya ini masuk ke total booking dan perhitungan komisi.
+
+### 5.6 Booking
+
+Wisatawan wajib login sebelum melakukan booking. Data yang diisi:
+
+- Jadwal.
+- Nama wisatawan.
+- Nomor WhatsApp.
+- Jumlah peserta.
+- Tambahan durasi.
+
+Kuota dikunci dalam transaksi database untuk mencegah overbooking.
+
+### 5.7 Pembayaran QRIS
+
+Pembayaran menggunakan Tripay QRIS.
+
+Alur pembayaran:
+
+1. Sistem membuat booking.
+2. Sistem membuat QRIS.
+3. Wisatawan membayar melalui QRIS.
+4. Tripay mengirim callback pembayaran.
+5. Sistem memvalidasi signature callback.
+6. Jika status `PAID`, booking berubah menjadi `terkonfirmasi`.
+
+### 5.8 Tiket Digital dan Email
+
+Setelah pembayaran berhasil:
+
+- Tiket QR dibuat.
+- Tautan tiket dapat dibuka melalui halaman booking.
+- Email tiket dikirim menggunakan Resend jika `RESEND_API_KEY` tersedia.
+- Email mencantumkan kode booking, jadwal, total pembayaran, QR tiket, dan kontak WhatsApp host.
+
+### 5.9 Rating dan Ulasan
+
+Setelah booking berstatus `selesai`, wisatawan dapat memberikan:
+
+- Rating 1–5 bintang.
+- Ulasan maksimal 500 karakter.
+
+Rating dan jumlah ulasan ditampilkan pada halaman detail pengalaman.
+
+### 5.10 Peta Digital Desa
+
+Setiap host terhubung dengan desa yang memiliki link lokasi. Halaman detail menyediakan:
+
+- Kartu titik kumpul.
+- Peta digital yang ditampilkan melalui embed.
+- Tombol membuka lokasi penuh di Google Maps.
+
+## 6. Fitur Host
+
+Host memiliki dashboard untuk:
+
+- Mengelola profil dan nomor WhatsApp.
+- Menambahkan pengalaman.
+- Mengatur kategori, deskripsi, harga, dan durasi.
+- Menentukan benefit traveler.
+- Menentukan harga tambahan durasi.
+- Mengelola jadwal dan kuota.
+- Melihat booking wisatawan.
+- Mengubah status booking.
+- Melihat rekap pendapatan.
+
+## 7. Fitur Admin
+
+Admin memiliki dashboard untuk:
+
+- Melihat jumlah booking.
+- Melihat pendapatan.
+- Menghitung komisi platform.
+- Melihat host aktif.
+- Memverifikasi host.
+- Mengelola data desa.
+- Memantau transaksi.
+- Mengelola payout host.
+- Melihat laporan operasional.
+
+## 8. Model Bisnis
+
+Alur bisnis:
+
+```text
+Host menawarkan pengalaman
+        ↓
+Wisatawan menemukan pengalaman
+        ↓
+Wisatawan melakukan booking dan pembayaran
+        ↓
+Host memberikan pengalaman
+        ↓
+DESAMICRO memperoleh komisi transaksi
+```
+
+Komisi platform adalah 10% dari total transaksi.
+
+Contoh:
+
+- Harga dasar: Rp50.000 per orang.
+- Tambahan durasi: Rp20.000 per orang.
+- Jumlah peserta: 2 orang.
+- Total transaksi: Rp140.000.
+- Komisi DESAMICRO 10%: Rp14.000.
+- Pendapatan host: Rp126.000.
+
+## 9. Aturan Bisnis
+
+- Durasi standar pengalaman adalah 2–4 jam.
+- Add-on durasi hanya dapat dipilih 0, 1, atau 2 jam.
+- Kuota berkurang saat booking dibuat.
+- Kuota dikembalikan ketika booking ditolak atau dibatalkan.
+- Total booking mencakup harga dasar dan biaya add-on.
+- Harga dan komisi disalin ke data booking agar transaksi lama tidak berubah.
+- Maksimal tiga foto disimpan untuk satu pengalaman.
+- Ulasan hanya dapat diberikan oleh wisatawan dengan booking selesai.
+- Host hanya dapat mengakses data miliknya sendiri.
+- Data booking dan pembayaran tidak dibuka untuk publik tanpa token booking.
+
+## 10. Status Booking
+
+```text
+menunggu_konfirmasi
+        ↓
+menunggu_pembayaran
+        ↓
+terkonfirmasi
+        ↓
+selesai
+```
+
+Status alternatif:
+
+- `ditolak`
+- `dibatalkan`
+
+## 11. Data Demo Saat Ini
+
+Database demo dirancang untuk dua host dengan masing-masing empat pengalaman.
+
+### Sari Rahma — Desa Sukamaju
+
+- Jejak Warna Batik.
+- Lukis Motif di Atas Kain.
+- Racik Pewarna Alami.
+- Cerita Motif Nusantara.
+
+### Danu Pratama — Desa Mekarsari
+
+- Dari Kebun ke Cangkir.
+- Panggang Kopi di Rumah.
+- Jelajah Kebun Kopi Pagi.
+- Kelas Seduh Kopi Manual.
+
+## 12. Teknologi
+
+- Next.js App Router.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Supabase Auth.
+- Supabase PostgreSQL.
+- Supabase Storage.
+- Tripay QRIS.
+- Resend untuk email tiket.
+- Vercel untuk deployment.
+
+## 13. Keamanan dan Validasi
+
+- Row Level Security pada Supabase.
+- Validasi input booking di server.
+- Pengecekan kuota dalam transaksi database.
+- Validasi signature callback Tripay.
+- Token acak untuk halaman status booking.
+- API key pembayaran dan email disimpan sebagai environment variable.
+- Password akun host dibuat melalui Supabase Auth dan tidak disimpan di repository.
+
+## 14. Migration Database
+
+Migration utama dijalankan berurutan:
+
+1. Schema awal.
+2. Status booking dan kuota.
+3. Storage admin.
+4. Data awal.
+5. Pembayaran.
+6. Fitur traveler.
+7. Email tiket setelah pembayaran.
+8. Perbaikan total add-on dan peta.
+9. Pembersihan data dummy.
+10. Seed data demo dua host dan delapan pengalaman.
+
+## 15. Roadmap Pengembangan
+
+- Galeri foto host dengan upload langsung.
+- Daftar ulasan publik lengkap pada halaman pengalaman.
+- Notifikasi WhatsApp otomatis.
+- Reminder jadwal melalui email atau WhatsApp.
+- Aplikasi mobile.
+- Paket bundling beberapa pengalaman.
+- Voucher dan loyalty program.
+- Multi-bahasa.
+- Peta interaktif dengan pencarian desa.
+- Dashboard dampak sosial dan ekonomi desa.
