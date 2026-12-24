@@ -303,3 +303,7 @@ Migration utama dijalankan berurutan:
 - Multi-bahasa.
 - Peta interaktif dengan pencarian desa.
 - Dashboard dampak sosial dan ekonomi desa.
+
+## 16. Flowchart Sistem
+
+Flowchart lengkap wisatawan, host, admin, status booking, dan model bisnis tersedia di [FLOWCHART-DESAMICRO.md](./FLOWCHART-DESAMICRO.md).
